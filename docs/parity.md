@@ -8,13 +8,41 @@ What cratedeck has to copy from the original bot.
 
 ## Status
 
-**Nothing is implemented yet.** Every row is `planned`.
+Phase 0 built a small part, listed below. **Everything not in that list is `planned`.**
 
 | Status | Meaning |
 | --- | --- |
 | planned | Not written |
 | built | Written, not tested |
 | tested | Covered by an automated test, or, for anything you hear, confirmed by the owner |
+
+### Built in phase 0
+
+No row has been run against Discord yet.
+
+| Item | State |
+| --- | --- |
+| `play <link>`: `Loading...`, then `Added ...`, `Error loading: ...` or `Error loading track.` | built |
+| `skip` (the requester's case) and `stop` / `leave` with their replies | built |
+| The listening rule: in voice, not deafened, the bot's channel, not AFK | tested (the rule, not the replies) |
+| Joining the caller, leaving when the queue ends | built |
+| Prefix and `@mention` matching without regard to case | tested |
+| `@everyone` and `@here` defused | tested |
+| Time display `MM:SS`, `H:MM:SS`, `LIVE` | tested |
+| Invite permissions | tested |
+| Only the owner passes the owner check | tested |
+| Live streams, HLS and MP4 through ffmpeg, which is killed on skip and stop | tested with local files |
+
+Where this build differs from the Java bot, on purpose or for now:
+
+- All three commands are **owner only** (a test build; in the Java bot `play` and `skip` are for
+  everyone and `stop` is a DJ command).
+- `play` takes links only. Anything else: `{w} Only links work in this test build.` A playlist
+  link: `{w} Playlists do not work in this test build.`
+- New message, not in the Java bot: `{w} Not played: stopped while loading.` (`stop` arrived while
+  a link was still loading).
+- A file whose length is unknown shows `?:??`. The Java bot reads the length from the file.
+- Replies never ping anyone, even if a title contains a mention.
 
 ## Placeholders used in reply texts
 
@@ -32,14 +60,14 @@ What cratedeck has to copy from the original bot.
 
 | Behavior | Status |
 | --- | --- |
-| Messages from bots are ignored | planned |
-| Prefix, alternate prefix and server prefix are matched without regard to case | planned |
+| Messages from bots are ignored | built |
+| Prefix, alternate prefix and server prefix are matched without regard to case | tested for the prefix; the other two planned |
 | The server prefix is **added** to the global ones, it does not replace them | planned |
-| `@mention` works only if `prefix` or `altprefix` is `@mention`; one character (a space) is skipped after the mention | planned |
-| Command names and aliases are matched without regard to case; arguments are the text after the first space | planned |
+| `@mention` works only if `prefix` or `altprefix` is `@mention`; one character (a space) is skipped after the mention | tested for `prefix` |
+| Command names and aliases are matched without regard to case; arguments are the text after the first space | built |
 | Deleting your command message deletes the bot's replies to it (last 200 commands) | planned |
 | Replies over 2000 characters are split into at most 2 messages | planned |
-| `@everyone` and `@here` in replies are defused (Cyrillic `е`); the right-to-left override character is removed | planned |
+| `@everyone` and `@here` in replies are defused (Cyrillic `е`); the right-to-left override character is removed | tested |
 
 ## 2. Permissions
 
@@ -48,7 +76,7 @@ What cratedeck has to copy from the original bot.
 | Everyone | anyone | | planned |
 | DJ | owner, Manage Server, the DJ role, or everyone if the DJ role is `@everyone` | **no reply** | planned |
 | Admin | owner or Manage Server | **no reply** | planned |
-| Owner | the configured owner ID | **no reply** | planned |
+| Owner | the configured owner ID | **no reply** | tested (who passes) |
 
 Server only, unless marked "DM" in section 3. In a direct message:
 
@@ -75,7 +103,7 @@ That command cannot be used in this channel!        (channel topic has {-name}, 
 
 ## 3. Commands
 
-**L** = must be listening, **P** = music must be playing. All rows: `planned`.
+**L** = must be listening, **P** = music must be playing. All rows `planned` except what "Built in phase 0" lists for `play`, `skip` and `stop`.
 
 ### General
 
@@ -160,7 +188,7 @@ That command cannot be used in this channel!        (channel topic has {-name}, 
 
 ## 4. Replies (exact text)
 
-All `planned`.
+All `planned`, except the ones listed under "Built in phase 0".
 
 ### ping, about, settings
 
@@ -476,13 +504,13 @@ Found multiple users:                          (menu of **<name>**#<discriminato
 | **Linear queue**: a new song goes to the end. Switching type keeps the current order | planned |
 | Repeat: when a song ends normally, `all` re-adds it at the end, `single` at the front. Skips do not re-add | planned |
 | Vote skip: needed = ceil(listeners × ratio); listeners = non-bot, not deafened; server ratio, else `skipratio`. Votes reset on each song | planned |
-| Queue empty: play the server's default playlist (it always yields to requested songs), else leave voice unless `stayinchannel` | planned |
+| Queue empty: play the server's default playlist (it always yields to requested songs), else leave voice unless `stayinchannel` | leaving is built; the rest planned |
 | On startup, if a server has both a default playlist and a `setvc` channel, join and play | planned |
 | Alone (everyone else deafened or a bot) for `alonetimeuntilstop` seconds: stop, clear, leave. Checked every 5 s | planned |
-| A song that fails mid-play is only logged; the next one starts | planned |
+| A song that fails mid-play is only logged; the next one starts | built |
 | Presence: "loading..." and DND until ready. Default game `Playing Type @<bot> help` | planned |
 | `songinstatus`: "Listening to `<title>`", only while the bot is in voice in at most one server | planned |
-| Time display `H:MM:SS` / `MM:SS`, `LIVE` for streams | planned |
+| Time display `H:MM:SS` / `MM:SS`, `LIVE` for streams | tested |
 
 ## 7. Settings (`config.txt`)
 
@@ -540,18 +568,18 @@ One `.txt` file per playlist. One URL or `ytsearch:` query per line. Lines start
 
 | Item | Value | Status |
 | --- | --- | --- |
-| Permissions (`RECOMMENDED_PERMS`) | View Channel, Send Messages, Read Message History, Add Reactions, Embed Links, Attach Files, Manage Messages, Use External Emojis, Connect, Speak, Change Nickname | planned |
-| Gateway intents | Guilds, Guild Messages, Direct Messages, Message Content (privileged), Guild Message Reactions, Guild Voice States | planned |
+| Permissions (`RECOMMENDED_PERMS`) | View Channel, Send Messages, Read Message History, Add Reactions, Embed Links, Attach Files, Manage Messages, Use External Emojis, Connect, Speak, Change Nickname | tested |
+| Gateway intents | Guilds, Guild Messages, Direct Messages, Message Content (privileged), Guild Message Reactions, Guild Voice States | built |
 | Startup | Java exits if "Public Bot" is on or the bot is verified | see section 12 |
 
 ## 11. Audio sources
 
 | Source | Plan | Risk, from reading the library source (not yet run) | Status |
 | --- | --- | --- | --- |
-| YouTube videos and playlists | yt-dlp | Datacenter IPs are often blocked | planned |
-| SoundCloud, Bandcamp, Vimeo | yt-dlp | Streams delivered as HLS may not decode | planned |
-| Twitch and other live streams | yt-dlp | **Likely to fail:** Symphonia has no MPEG-TS reader and the HLS downloader skips fMP4 headers. Needs our own demuxer or ffmpeg | planned |
-| Direct URLs and radio streams | HTTP | AAC+ and `.m3u`/`.pls` links unverified | planned |
+| YouTube videos | yt-dlp | Datacenter IPs are often blocked. Looking up a video works; playing it is not tested. Playlists planned | built |
+| SoundCloud, Bandcamp, Vimeo | yt-dlp; HLS through ffmpeg | Real sites not tested | built |
+| Twitch and other live streams | yt-dlp, then ffmpeg (decided by the owner) | Tested with local HLS (TS and fMP4 segments) and a local endless stream. Real sites not tested | built |
+| Direct URLs and radio streams | yt-dlp, then songbird or ffmpeg | AAC+ and `.m3u`/`.pls` links unverified | built |
 | Local files | one configured folder only | Java allows **any** path on the server | planned |
 
 cratedeck runs yt-dlp itself, with `--` before anything a user typed. songbird's built-in wrapper does not add `--`, so text starting with `-` would run as a yt-dlp option.
@@ -560,7 +588,10 @@ The Java bot also registers Nico Nico, getyarn, Beam (shut down) and DuncteBot e
 
 ## 12. Java quirks: decisions needed
 
-Nothing below is changed until the owner decides. The last column is what gets built if the recommendations are accepted.
+**The owner has not accepted these, and nothing is built on the recommendations.** The last column
+is what would be built if they are accepted. (Private addresses are already blocked, because the
+specification itself requires that of the downloader. Row 9 is about whether that is also wanted
+for people who play links from their home network.)
 
 | # | Java behavior | Recommendation |
 | --- | --- | --- |
