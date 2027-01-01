@@ -25,6 +25,16 @@ jobs:
       - run: cargo clippy --locked --all-targets -- -D warnings
       - run: cargo test --locked
       - run: cargo build --locked --release
+      - name: Check that the program runs on a clean Debian 13
+        run: |
+          bin=target/release/cratedeck
+          extra=$(objdump -p "$bin" | awk '$1 == "NEEDED" { print $2 }' |
+            grep -vxE 'libc\.so\.6|libm\.so\.6|libgcc_s\.so\.1|ld-linux-x86-64\.so\.2' | tr '\n' ' ' || true)
+          glibc=$(objdump -T "$bin" | grep -oE 'GLIBC_[0-9.]+' | cut -d_ -f2 | sort -V | tail -n 1)
+          echo "::notice title=Built program::needs glibc $glibc, other libraries: ${extra:-none}"
+          # Debian 13 has glibc 2.41.
+          test -z "$extra"
+          test "$(printf '%s\n' "$glibc" 2.41 | sort -V | tail -n 1)" = 2.41
       - name: Collect the files for a test install
         run: |
           mkdir dist

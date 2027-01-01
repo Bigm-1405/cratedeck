@@ -1,0 +1,4 @@
+# Always build Opus from the source inside the crate. Otherwise a build links to whatever libopus
+# the build machine happens to have, and the program then needs it on the server.
+[env]
+LIBOPUS_BUNDLED = "1"

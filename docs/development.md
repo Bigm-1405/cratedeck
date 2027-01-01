@@ -2,8 +2,15 @@
 
 ## Build and test
 
-You need [rustup](https://rustup.rs) and `ffmpeg`. The Rust version is fixed in
-`rust-toolchain.toml` and rustup installs it for you.
+You need [rustup](https://rustup.rs), `ffmpeg`, `cmake` and a C compiler. On Debian or Ubuntu:
+
+```sh
+sudo apt install ffmpeg cmake build-essential
+```
+
+The Rust version is fixed in `rust-toolchain.toml` and rustup installs it for you. `cmake` builds
+the Opus library from source (`.cargo/config.toml`), so the program never depends on the build
+machine's copy.
 
 ```sh
 cargo fmt --check
@@ -53,4 +60,5 @@ files are ignored by git.
 
 There are no releases yet. Every push is built by GitHub Actions (`.github/workflows/ci.yml`), and
 the run keeps a `cratedeck-x86_64-linux` download with the program, the service file and checksums.
-It is built on Ubuntu 24.04 and needs glibc 2.39 or newer; Debian 13 has 2.41.
+It is built on Ubuntu 24.04. CI fails if the program needs a newer glibc than Debian 13 has, or
+any library other than glibc's own.
