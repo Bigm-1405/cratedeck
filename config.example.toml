@@ -1,0 +1,17 @@
+# cratedeck test configuration. Copy it to config.toml and change the values.
+# This file is only for the test builds; the web panel replaces it later.
+
+# Your Discord user ID (not the bot's). Only this user can use commands.
+owner = 123456789012345678
+
+# "@mention" means you mention the bot: @YourBot play <link>
+# Any other text is used as a prefix, for example "!!": !!play <link>
+prefix = "@mention"
+
+# A file holding the bot token and nothing else. It must be private: chmod 600 token
+# When run by systemd, the token is passed in by the service instead (docs/install.md).
+token_file = "token"
+
+ytdlp_path = "/opt/cratedeck/yt-dlp"
+deno_path = "/opt/cratedeck/deno"
+ffmpeg_path = "/usr/bin/ffmpeg"
