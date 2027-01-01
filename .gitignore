@@ -1,0 +1,10 @@
+/target
+
+# Secrets and local state. Never commit these.
+token
+*.token
+.env
+/config.toml
+*.db
+*.db-*
+*.log
