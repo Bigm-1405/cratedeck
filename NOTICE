@@ -1,0 +1,11 @@
+cratedeck
+
+cratedeck is a rebuild of JMusicBot in Rust. Its behavior, command names and
+reply texts are taken from:
+
+- JMusicBot, https://github.com/jagrosh/MusicBot
+  Copyright 2016-2022 John Grosh and contributors. Apache License 2.0.
+- The SeVile fork of JMusicBot, https://github.com/SeVile/MusicBot
+  Apache License 2.0.
+- JDA-Utilities / JDA-Chewtils (command behavior), https://github.com/Chew/jda-chewtils
+  Copyright 2016-2021 John Grosh, Kaidan Gustave and Olivia (Chew). Apache License 2.0.

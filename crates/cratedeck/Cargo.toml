@@ -1,0 +1,27 @@
+[package]
+name = "cratedeck"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+repository.workspace = true
+
+[dependencies]
+anyhow = "1"
+async-trait.workspace = true
+cratedeck-audio.workspace = true
+poise = "0.7.1"
+reqwest.workspace = true
+serde.workspace = true
+serenity = { version = "0.12.5", default-features = false, features = ["builder", "cache", "client", "gateway", "model", "http", "utils", "collector", "framework", "rustls_backend"] }
+songbird = { workspace = true, features = ["builtin-queue"] }
+tokio.workspace = true
+toml = "0.9"
+tracing.workspace = true
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+[dev-dependencies]
+tempfile = "3"
+
+[lints]
+workspace = true
