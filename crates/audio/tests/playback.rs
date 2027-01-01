@@ -328,6 +328,23 @@ async fn a_web_playlist_cannot_read_files_on_this_machine() {
     }
 }
 
+/// `ffmpeg` writes its complaints to a pipe. If nobody emptied it, `ffmpeg` would stop when it
+/// filled, and the song with it.
+#[tokio::test(flavor = "multi_thread")]
+async fn a_talkative_ffmpeg_is_not_held_up() {
+    let ffmpeg = Ffmpeg {
+        program: Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fake/noisy.sh"),
+    };
+    let media = live("http://127.0.0.1:9/noisy".to_owned());
+    let begun = Instant::now();
+    let (frames, _) = decode(input(&media, &reqwest::Client::new(), &ffmpeg))
+        .await
+        .unwrap();
+    assert!(frames >= 90_000, "{frames}");
+    // The stand-in gives up on its complaints after 10 seconds, if they are not read.
+    assert!(begun.elapsed() < Duration::from_secs(8), "too slow");
+}
+
 /// `ffmpeg` processes whose command line mentions `url`.
 fn running(url: &str) -> usize {
     fs::read_dir("/proc")

@@ -16,8 +16,8 @@ use songbird::input::{
 };
 use symphonia::core::io::MediaSource;
 use tokio::{
-    io::{AsyncRead, AsyncSeek, ReadBuf},
-    process::{ChildStdout, Command},
+    io::{AsyncBufReadExt, AsyncRead, AsyncSeek, BufReader, ReadBuf},
+    process::{ChildStderr, ChildStdout, Command},
 };
 
 use crate::{Media, process::ProcessGroup};
@@ -109,12 +109,16 @@ impl Compose for FfmpegSource {
             .args(arguments(&self.media))
             .stdin(Stdio::null())
             .stdout(Stdio::piped())
-            .stderr(Stdio::inherit());
+            .stderr(Stdio::piped());
         let mut process = ProcessGroup::spawn(command, "ffmpeg")
             .map_err(|error| AudioStreamError::Fail(Box::new(error)))?;
-        let Some(stdout) = process.child_mut().stdout.take() else {
-            return Err(AudioStreamError::Fail("ffmpeg has no output pipe".into()));
+        let (Some(stdout), Some(stderr)) = (
+            process.child_mut().stdout.take(),
+            process.child_mut().stderr.take(),
+        ) else {
+            return Err(AudioStreamError::Fail("ffmpeg has no output pipes".into()));
         };
+        tokio::spawn(log_messages(stderr));
         let stream = AsyncAdapterStream::new(Box::new(Pcm(stdout)), BUFFER);
         let owned = Owned {
             stream,
@@ -127,6 +131,15 @@ impl Compose for FfmpegSource {
 
     fn should_create_async(&self) -> bool {
         true
+    }
+}
+
+/// Passes what `ffmpeg` complains about to the log, where addresses are hidden. This also has
+/// to keep the pipe empty, or `ffmpeg` would stop when it filled.
+async fn log_messages(stderr: ChildStderr) {
+    let mut lines = BufReader::new(stderr).split(b'\n');
+    while let Ok(Some(line)) = lines.next_segment().await {
+        tracing::warn!("ffmpeg: {}", String::from_utf8_lossy(&line).trim_end());
     }
 }
 

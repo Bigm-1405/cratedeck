@@ -35,7 +35,7 @@ files are ignored by git.
 | Path | What it holds |
 | --- | --- |
 | `crates/audio` | Link to audio: the yt-dlp runner, the ffmpeg source, process cleanup |
-| `crates/cratedeck` | The bot: configuration, Discord commands, voice |
+| `crates/cratedeck` | The bot: configuration, Discord commands, voice, logging without full web addresses |
 | `packaging` | The systemd service and its DNS file |
 
 ## How a link is played

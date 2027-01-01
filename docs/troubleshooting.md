@@ -12,7 +12,9 @@ and this follows it live while you try a command (`Ctrl+C` to leave):
 sudo journalctl -u cratedeck -f
 ```
 
-The log never contains your token. It can contain the links you played.
+The log never contains your token, and web addresses in it are cut down to the site name, because
+full ones can include your server's public IP address. `systemctl status cratedeck` is different:
+it shows the full command of a running `ffmpeg`, address included, so do not post that publicly.
 
 ## The bot does not start
 

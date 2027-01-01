@@ -8,6 +8,8 @@ issue that says only that you found a security problem, without details, and ask
 ## What this test build does
 
 - The bot token is read from a root-only file through systemd, and is not written to the log.
+- Web addresses are cut down to the site name before they are logged, so that stream addresses,
+  which carry access tokens and the server's public IP address, do not end up in shared logs.
 - yt-dlp and ffmpeg are started without a shell. Text typed in Discord reaches yt-dlp only after
   `--`, and only if it is an `http` or `https` link.
 - The bot and its helper programs run as a temporary unprivileged user, with a read-only system,

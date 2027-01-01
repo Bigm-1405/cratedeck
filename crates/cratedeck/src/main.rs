@@ -1,6 +1,7 @@
 mod bot;
 mod commands;
 mod config;
+mod logging;
 mod text;
 mod voice;
 
@@ -12,7 +13,6 @@ use std::{
 };
 
 use anyhow::{Context, bail};
-use tracing_subscriber::EnvFilter;
 
 use crate::config::Config;
 
@@ -33,7 +33,7 @@ async fn main() -> ExitCode {
             return ExitCode::from(2);
         }
     };
-    start_logging();
+    logging::start();
     match run(&path).await {
         Ok(()) => ExitCode::SUCCESS,
         Err(error) => {
@@ -75,26 +75,4 @@ async fn version(program: &Path, flag: &str) -> anyhow::Result<String> {
     }
     let text = String::from_utf8_lossy(&output.stdout);
     Ok(text.lines().next().unwrap_or_default().to_owned())
-}
-
-/// Logs to standard error. `RUST_LOG` changes the detail, but the libraries that would write
-/// the token or message bytes at high detail are capped.
-fn start_logging() {
-    let mut filter = EnvFilter::try_from_default_env()
-        .unwrap_or_else(|_| EnvFilter::new("info,serenity=warn,songbird=warn"));
-    for library in [
-        "tungstenite",
-        "tokio_tungstenite",
-        "h2",
-        "hyper",
-        "hyper_util",
-    ] {
-        if let Ok(directive) = format!("{library}=info").parse() {
-            filter = filter.add_directive(directive);
-        }
-    }
-    tracing_subscriber::fmt()
-        .with_env_filter(filter)
-        .with_writer(std::io::stderr)
-        .init();
 }
