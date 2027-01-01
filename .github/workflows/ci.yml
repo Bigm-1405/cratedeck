@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install ffmpeg (the tests decode real audio)
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Install the Rust toolchain from rust-toolchain.toml
+        run: rustup toolchain install
+      - run: cargo fmt --check
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo test --locked
+      - run: cargo build --locked --release
+      - name: Collect the files for a test install
+        run: |
+          mkdir dist
+          cp target/release/cratedeck packaging/cratedeck.service packaging/resolv.conf config.example.toml LICENSE NOTICE dist/
+          cd dist && sha256sum -- * > SHA256SUMS
+      - uses: actions/upload-artifact@v7
+        with:
+          name: cratedeck-x86_64-linux
+          path: dist/
+          if-no-files-found: error

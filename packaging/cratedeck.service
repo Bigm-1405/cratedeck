@@ -1,0 +1,51 @@
+# cratedeck test build: one bot. The sandbox applies to the bot and to the yt-dlp, Deno and
+# ffmpeg processes it starts.
+[Unit]
+Description=cratedeck Discord music bot
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=exec
+ExecStart=/opt/cratedeck/cratedeck --config /etc/cratedeck/config.toml
+Restart=on-failure
+RestartSec=10
+
+# A throwaway user that cannot change the programs in /opt/cratedeck.
+DynamicUser=yes
+# The token stays readable by root only; systemd hands a copy to this service alone.
+LoadCredential=token:/etc/cratedeck/token
+CacheDirectory=cratedeck
+Environment=HOME=/var/cache/cratedeck XDG_CACHE_HOME=/var/cache/cratedeck
+Environment=DENO_DIR=/var/cache/cratedeck/deno DENO_NO_UPDATE_CHECK=1
+
+# No connections to this machine or the home network, so a link cannot be used to reach them.
+IPAddressDeny=localhost link-local multicast 0.0.0.0/8 10.0.0.0/8 100.64.0.0/10 172.16.0.0/12 192.168.0.0/16
+# IPv4 only: home networks often give devices public IPv6 addresses that no rule above covers.
+RestrictAddressFamilies=AF_INET AF_UNIX AF_NETLINK
+# A home router's DNS server is a private address, so use public resolvers instead.
+BindReadOnlyPaths=/etc/cratedeck/resolv.conf:/etc/resolv.conf
+
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectClock=yes
+ProtectControlGroups=yes
+ProtectHostname=yes
+ProtectKernelLogs=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+ProtectProc=invisible
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+UMask=0077
+TasksMax=200
+
+[Install]
+WantedBy=multi-user.target
