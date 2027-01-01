@@ -196,6 +196,48 @@ mod tests {
         assert_eq!(listener_channel(afk), Err(Refusal::AfkChannel));
     }
 
+    /// rustls picks its crypto library while running, and panics if the build holds none or two.
+    /// A dependency update could do that and stop the bot from joining any channel, which no
+    /// other test would notice.
+    #[tokio::test]
+    async fn the_voice_driver_can_start_an_encrypted_connection() {
+        use songbird::id;
+        use tokio::io::AsyncReadExt;
+
+        let server = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let endpoint = server.local_addr().unwrap().to_string();
+        let first_byte = tokio::spawn(async move {
+            let (mut socket, _) = server.accept().await.unwrap();
+            socket.read_u8().await.unwrap()
+        });
+        let id = std::num::NonZeroU64::MIN;
+        // One retry instead of five: the dummy server only answers once.
+        let retry = songbird::driver::retry::Retry {
+            retry_limit: Some(std::num::NonZeroU8::MIN),
+            ..Default::default()
+        };
+        let config = songbird::Config::default()
+            .driver_retry(retry)
+            .driver_timeout(Some(std::time::Duration::from_secs(2)));
+        let mut driver = songbird::Driver::new(config);
+        let joined = driver.connect(songbird::ConnectionInfo {
+            channel_id: id::ChannelId(id),
+            endpoint,
+            guild_id: id::GuildId(id),
+            session_id: "session".to_owned(),
+            token: "token".to_owned(),
+            user_id: id::UserId(id),
+        });
+        let limit = std::time::Duration::from_secs(30);
+        // 22 opens a TLS handshake.
+        let first_byte = tokio::time::timeout(limit, first_byte).await;
+        assert_eq!(
+            first_byte.expect("never connected").expect("sent nothing"),
+            22
+        );
+        assert!(joined.await.is_err());
+    }
+
     #[test]
     fn gates_are_per_server_and_count_stops() {
         let gates = Gates::default();
