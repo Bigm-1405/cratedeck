@@ -56,6 +56,14 @@ files are ignored by git.
 - **Links to your own network.** Blocked, because the specification says the downloader must not
   reach private networks.
 
+## Known limits of this build
+
+- A link is looked up when you type `play`. YouTube's stream addresses expire after about 6 hours,
+  so a song that waits in the queue longer than that can fail to start. Phase 1 should look it up
+  again when the song starts.
+- yt-dlp asks for YouTube files to be fetched in 10 MB pieces. Plain downloads here are one request.
+  Whether that matters is not tested.
+
 ## Releases
 
 There are no releases yet. Every push is built by GitHub Actions (`.github/workflows/ci.yml`), and

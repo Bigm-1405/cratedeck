@@ -90,7 +90,8 @@ The bot starts again by itself after a reboot.
 
 ## 6. Listen
 
-Join a voice channel, then type in a text channel (use your bot's name):
+Join a voice channel, then type in a text channel (use your bot's name). When you type `@`, pick
+the bot itself from the list, not the role with the same name:
 
 ```text
 @YourBot play https://www.youtube.com/watch?v=jNQXAC9IVRw

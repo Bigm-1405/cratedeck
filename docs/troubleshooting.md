@@ -51,6 +51,9 @@ YouTube changes often and blocks some addresses. Errors such as
 which help with this, arrive in phase 3. Until then, a newer yt-dlp may help; updating from the
 web panel is planned for phase 4.
 
+If a long YouTube song stutters or stops early, send the log. This build downloads a song in one
+request, while yt-dlp would fetch it in pieces to avoid being slowed down.
+
 ## DNS does not work
 
 The service uses its own DNS servers, listed in `/etc/cratedeck/resolv.conf`. If your network
