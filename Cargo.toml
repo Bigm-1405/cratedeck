@@ -1,0 +1,30 @@
+[workspace]
+resolver = "3"
+members = ["crates/audio"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+repository = "https://github.com/Bigm-1405/cratedeck"
+publish = false
+
+[workspace.dependencies]
+cratedeck-audio = { path = "crates/audio" }
+async-trait = "0.1"
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "stream"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+songbird = "0.6.1"
+# Opus is decoded by songbird itself. Anything not listed here goes through ffmpeg.
+symphonia = { version = "0.5", default-features = false, features = ["mkv", "ogg", "mp3", "flac", "wav", "pcm", "vorbis"] }
+thiserror = "2"
+tokio = { version = "1", features = ["io-util", "macros", "net", "process", "rt-multi-thread", "signal", "sync", "time"] }
+tracing = "0.1"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[profile.release]
+lto = "thin"
+strip = true
